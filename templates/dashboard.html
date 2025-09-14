@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">{% translate "Welcome" %}, {{ user.first_name|default:user.username }}!</h1>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">{% translate "Your Role" %}: {{ user_role }}</div>
+                <div class="card-body">
+                    <p>{% translate "This is your personalized dashboard." %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if user_role == 'Employee' %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">{% translate "My Leave Requests" %}</div>
+                    <div class="card-body">
+                        {% if my_leave_requests %}
+                            <ul class="list-group">
+                                {% for request in my_leave_requests %}
+                                    <li class="list-group-item">
+                                        {{ request.leave_type.name }} - {{ request.start_date }} to {{ request.end_date }} ({{ request.status }})
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{% translate "No leave requests found." %}</p>
+                        {% endif %}
+                        <a href="#" class="btn btn-primary mt-3">{% translate "Submit New Leave Request" %}</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">{% translate "My Leave Balances" %}</div>
+                    <div class="card-body">
+                        {% if my_leave_balances %}
+                            <ul class="list-group">
+                                {% for balance in my_leave_balances %}
+                                    <li class="list-group-item">
+                                        {{ balance.leave_type.name }}: {{ balance.remaining_days }} / {{ balance.allocated_days }} {% translate "days remaining" %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{% translate "No leave balances found." %}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% elif user_role == 'Manager' %}
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card mb-4">
+                    <div class="card-header">{% translate "Pending Team Leave Requests" %}</div>
+                    <div class="card-body">
+                        {% if team_leave_requests %}
+                            <ul class="list-group">
+                                {% for request in team_leave_requests %}
+                                    <li class="list-group-item">
+                                        {{ request.employee.username }} - {{ request.leave_type.name }} - {{ request.start_date }} to {{ request.end_date }}
+                                        <a href="#" class="btn btn-success btn-sm float-end ms-2">{% translate "Approve" %}</a>
+                                        <a href="#" class="btn btn-danger btn-sm float-end">{% translate "Reject" %}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{% translate "No pending team leave requests." %}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% elif user_role == 'HR' or user_role == 'Admin' %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">{% translate "Pending Leave Requests (All)" %}</div>
+                    <div class="card-body">
+                        {% if pending_leave_requests %}
+                            <ul class="list-group">
+                                {% for request in pending_leave_requests %}
+                                    <li class="list-group-item">
+                                        {{ request.employee.username }} - {{ request.leave_type.name }} - {{ request.start_date }} to {{ request.end_date }}
+                                        <a href="#" class="btn btn-success btn-sm float-end ms-2">{% translate "Approve" %}</a>
+                                        <a href="#" class="btn btn-danger btn-sm float-end">{% translate "Reject" %}</a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{% translate "No pending leave requests." %}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header">{% translate "System Overview" %}</div>
+                    <div class="card-body">
+                        <p>{% translate "Total Users" %}: {{ total_users|default:"N/A" }}</p>
+                        <p>{% translate "Total Pending Requests" %}: {{ total_pending_requests|default:"N/A" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">{% translate "Notifications" %}</div>
+                <div class="card-body">
+                    {% if my_notifications %}
+                        <ul class="list-group">
+                            {% for notification in my_notifications %}
+                                <li class="list-group-item {% if not notification.is_read %}list-group-item-info{% endif %}">
+                                    {{ notification.message }} - {{ notification.created_at|date:"Y-m-d H:i" }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>{% translate "No new notifications." %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
